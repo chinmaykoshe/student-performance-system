@@ -1,4 +1,6 @@
 const SkillAssessment = require('../models/SkillAssessment');
+const AssessmentEnrollment = require('../models/AssessmentEnrollment');
+const AssessmentTemplate = require('../models/AssessmentTemplate');
 const Student = require('../models/Student');
 const User = require('../models/User');
 
@@ -34,6 +36,19 @@ exports.submitAssessment = async (req, res) => {
       score,
       answers: gradedAnswers
     });
+
+    // Auto-mark the matching enrollment as Completed
+    try {
+      const template = await AssessmentTemplate.findOne({ title: category });
+      if (template) {
+        await AssessmentEnrollment.findOneAndUpdate(
+          { student: req.user._id, assessmentTemplate: template._id, status: 'Approved' },
+          { status: 'Completed', score, submissionId: assessment._id }
+        );
+      }
+    } catch (enrollErr) {
+      console.warn('Could not update enrollment status:', enrollErr.message);
+    }
 
     res.status(201).json({
       success: true,

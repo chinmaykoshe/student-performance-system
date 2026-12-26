@@ -42,3 +42,13 @@ services:
     envVars:
       - key: PORT
         value: 8000
+
+# logindetails:
+# `
+# alice.mca@system.com
+# mca2024001
+# faculty@system.com
+# faculty
+# admin@system.com
+# admin
+# `

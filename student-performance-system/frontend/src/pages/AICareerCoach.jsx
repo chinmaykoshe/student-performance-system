@@ -373,7 +373,7 @@ const AICareerCoach = () => {
                         <div className={`max-w-[80%] rounded-2xl px-5 py-3 text-xs leading-relaxed ${
                           chat.role === 'user'
                             ? 'bg-brand-500 text-white font-medium rounded-tr-none'
-                            : 'bg-white dark:bg-slate-800 border border-slate-200/50 dark:border-slate-800/50 text-slate-800 dark:text-slate-250 rounded-tl-none'
+                            : 'bg-white dark:bg-slate-800 border border-slate-200/50 dark:border-slate-800/50 text-slate-800 dark:text-slate-200 rounded-tl-none'
                         }`}>
                           <p className="whitespace-pre-line">{chat.message}</p>
                         </div>

@@ -22,6 +22,7 @@ const workspaceRoutes = require('./routes/workspaceRoutes');
 const messageRoutes = require('./routes/messageRoutes');
 const academicRoutes = require('./routes/academicRoutes');
 const facultyRoutes = require('./routes/facultyRoutes');
+const enrollmentRoutes = require('./routes/enrollmentRoutes');
 
 const helmet = require('helmet');
 const morgan = require('morgan');
@@ -97,6 +98,7 @@ app.use('/api/workspace', workspaceRoutes);
 app.use('/api/messages', messageRoutes);
 app.use('/api/academic', academicRoutes);
 app.use('/api/faculty', facultyRoutes);
+app.use('/api/enrollments', enrollmentRoutes);
 
 // Health Check Route (used by Render/uptime bots)
 app.get('/api/health', (req, res) => {

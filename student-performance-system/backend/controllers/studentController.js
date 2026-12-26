@@ -158,7 +158,9 @@ exports.updateMyMetrics = async (req, res) => {
       return res.status(403).json({ success: false, error: 'Only students can update their own metrics' });
     }
 
-    const { attendancePercentage, assignmentMarks, internalMarks, studyHours, previousCGPA } = req.body;
+    // NOTE: assignmentMarks and internalMarks are INTENTIONALLY excluded here.
+    // Only faculty/admin may assign those values via PUT /api/students/:id
+    const { attendancePercentage, studyHours, previousCGPA } = req.body;
     
     // Find the student profile linked to this user email
     let student = await Student.findOne({ email: req.user.email });
@@ -166,10 +168,8 @@ exports.updateMyMetrics = async (req, res) => {
       return res.status(404).json({ success: false, error: 'Student profile not found' });
     }
 
-    // Update only allowed fields
+    // Update only student self-reported fields
     if (attendancePercentage !== undefined) student.attendancePercentage = attendancePercentage;
-    if (assignmentMarks !== undefined) student.assignmentMarks = assignmentMarks;
-    if (internalMarks !== undefined) student.internalMarks = internalMarks;
     if (studyHours !== undefined) student.studyHours = studyHours;
     if (previousCGPA !== undefined) student.previousCGPA = previousCGPA;
 

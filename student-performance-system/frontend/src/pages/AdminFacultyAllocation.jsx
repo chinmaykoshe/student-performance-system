@@ -40,7 +40,9 @@ const AdminFacultyAllocation = () => {
 
   useEffect(() => { fetchData(); }, []);
 
-  const toggleSubject = (facultyId, subjectId) => {
+  const toggleSubject = async (facultyId, subjectId) => {
+    // Optimistically update UI
+    let newSelectedSubjects = [];
     setAllocations(prev => {
       const updated = { ...prev };
       const current = new Set(updated[facultyId] || []);
@@ -50,22 +52,20 @@ const AdminFacultyAllocation = () => {
         current.add(subjectId);
       }
       updated[facultyId] = current;
+      newSelectedSubjects = Array.from(current);
       return updated;
     });
-  };
 
-  const handleSave = async (facultyId) => {
-    const selectedSubjects = Array.from(allocations[facultyId] || []);
+    // Auto-save to backend
     setSaving(facultyId);
     try {
       const res = await api.post('/academic/faculty-allocation', {
         facultyId,
-        subjectIds: selectedSubjects
+        subjectIds: newSelectedSubjects
       });
       if (res.data?.success) {
-        setNotification('Subjects assigned successfully!');
-        setTimeout(() => setNotification(''), 3000);
-        await fetchData(); // Refresh
+        setNotification('Auto-saved!');
+        setTimeout(() => setNotification(''), 2000);
       }
     } catch (err) {
       alert('Failed to save allocation: ' + (err.response?.data?.error || err.message));
@@ -111,14 +111,12 @@ const AdminFacultyAllocation = () => {
                       </h3>
                       <p className="text-sm text-slate-500 mt-0.5 ml-11">{fac.email} • {fac.department?.name || fac.department || 'No Department'}</p>
                     </div>
-                    <button
-                      onClick={() => handleSave(fac._id)}
-                      disabled={saving === fac._id}
-                      className="flex items-center gap-2 px-5 py-2.5 bg-brand-600 hover:bg-brand-700 text-white rounded-xl text-sm font-bold shadow-md shadow-brand-500/20 transition-all disabled:opacity-60"
-                    >
-                      <Save size={16} />
-                      {saving === fac._id ? 'Saving...' : 'Save Allocation'}
-                    </button>
+                    {saving === fac._id && (
+                      <span className="flex items-center gap-1.5 text-xs font-bold text-brand-600 bg-brand-50 px-3 py-1.5 rounded-full">
+                        <div className="w-3 h-3 border-2 border-brand-500 border-t-transparent rounded-full animate-spin"></div>
+                        Saving...
+                      </span>
+                    )}
                   </div>
 
                   <div className="p-6">

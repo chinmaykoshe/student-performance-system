@@ -8,8 +8,7 @@ const SkillAssessmentSchema = new mongoose.Schema({
   },
   category: {
     type: String,
-    required: true,
-    enum: ['Programming Fundamentals', 'Web Development', 'Data Science']
+    required: true
   },
   score: {
     type: Number,

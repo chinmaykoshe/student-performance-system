@@ -13,9 +13,9 @@
  * -------------------------------------------------
  */
 
-const PER_SESSION_LIMIT = parseInt(process.env.TOKEN_SESSION_LIMIT  || '8000',  10);
-const DAILY_USER_LIMIT  = parseInt(process.env.TOKEN_DAILY_USER     || '20000', 10);
-const DAILY_APP_LIMIT   = parseInt(process.env.TOKEN_DAILY_APP      || '80000', 10);
+const PER_SESSION_LIMIT = parseInt(process.env.TOKEN_SESSION_LIMIT  || '200000',  10);
+const DAILY_USER_LIMIT  = parseInt(process.env.TOKEN_DAILY_USER     || '1000000', 10);
+const DAILY_APP_LIMIT   = parseInt(process.env.TOKEN_DAILY_APP      || '5000000', 10);
 
 /** { userId → { sessionTokens, dailyTokens, lastResetDate } } */
 const store = new Map();

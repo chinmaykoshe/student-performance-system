@@ -13,7 +13,7 @@ exports.generateResumePDF = async (req, res) => {
       return res.status(404).json({ success: false, error: 'Student profile not found' });
     }
 
-    const { customProjects, customExperience } = req.body;
+    const { personalInfo, summary, education, customSkills, customProjects, customExperience } = req.body;
 
     // Create a PDF Document
     const doc = new PDFDocument({
@@ -33,20 +33,28 @@ exports.generateResumePDF = async (req, res) => {
       .font('Helvetica-Bold')
       .fontSize(22)
       .fillColor('#0f172a') // Slate 900
-      .text(student.name, { align: 'center' });
+      .text(student.name, { align: 'center' })
+      .moveDown(0.2);
+
+    const contactLinks = [];
+    contactLinks.push(`Email: ${student.email}`);
+    if (personalInfo?.phone) contactLinks.push(`Phone: ${personalInfo.phone}`);
+    if (personalInfo?.linkedin) contactLinks.push(`LinkedIn: ${personalInfo.linkedin}`);
+    if (personalInfo?.github) contactLinks.push(`GitHub: ${personalInfo.github}`);
+    if (personalInfo?.portfolio) contactLinks.push(`Portfolio: ${personalInfo.portfolio}`);
 
     doc
       .font('Helvetica')
-      .fontSize(10)
+      .fontSize(9)
       .fillColor('#475569') // Slate 600
-      .text(`Email: ${student.email}  |  Roll Number: ${student.rollNumber}`, { align: 'center' })
+      .text(contactLinks.join('  |  '), { align: 'center' })
       .moveDown(0.4);
 
     doc
-      .text(`Department: ${student.department?.name || student.department || '—'}  |  Current Semester: ${student.semester?.name || student.semester || '—'}`, { align: 'center' })
+      .text(`Department: ${student.department?.name || student.department || '—'}  |  Roll Number: ${student.rollNumber}`, { align: 'center' })
       .moveDown(1.5);
 
-    // Divider Line
+    // Divider Line helper
     const drawDivider = () => {
       doc
         .strokeColor('#cbd5e1') // Slate 300
@@ -68,65 +76,60 @@ exports.generateResumePDF = async (req, res) => {
       drawDivider();
     };
 
+    // ─── Professional Summary ─────────────────────────────────────────────────
+    if (summary) {
+      addSectionHeader('Professional Summary');
+      doc
+        .font('Helvetica')
+        .fontSize(10)
+        .fillColor('#475569')
+        .text(summary, { align: 'left', lineGap: 2 })
+        .moveDown(1.2);
+    }
+
     // ─── Education Section ────────────────────────────────────────────────────
     addSectionHeader('Education');
     doc
       .font('Helvetica-Bold')
       .fontSize(10)
       .fillColor('#0f172a')
-      .text(`Bharati Vidyapeeth's Institute of Management & Entrepreneurship Development`, { continued: true })
+      .text(education?.university || `Bharati Vidyapeeth's Institute of Management & Entrepreneurship Development`, { continued: true })
       .font('Helvetica')
       .fillColor('#475569')
-      .text(` — Navi Mumbai, India`, { align: 'left' });
+      .text(` — ${education?.location || 'Navi Mumbai, India'}`, { align: 'left' });
+
+    const degreeStr = education?.degree || `${student.department?.name || student.department || '—'}`;
+    const yearStr = education?.year ? ` (Class of ${education.year})` : ` (${student.semester?.name || student.semester || '—'})`;
 
     doc
       .font('Helvetica-Oblique')
-      .text(`${student.department?.name || student.department || '—'} (${student.semester?.name || student.semester || '—'})`, { continued: true })
+      .text(`${degreeStr}${yearStr}`, { continued: true })
       .font('Helvetica')
       .text(` | Current CGPA: ${student.previousCGPA}/10.0`, { align: 'left' })
-      .moveDown(1.2);
-
-    // ─── Academic Performance & Statistics ──────────────────────────────────
-    addSectionHeader('Academic Performance Summary (AI Analyzed)');
-    doc
-      .font('Helvetica-Bold')
-      .fontSize(10)
-      .fillColor('#0f172a')
-      .text(`Current Term Attendance: `, { continued: true })
-      .font('Helvetica')
-      .fillColor('#475569')
-      .text(`${student.attendancePercentage}%`, { continued: true })
-      .font('Helvetica-Bold')
-      .fillColor('#0f172a')
-      .text(`  |  Internal Exam Marks: `, { continued: true })
-      .font('Helvetica')
-      .fillColor('#475569')
-      .text(`${student.internalMarks}/100`, { align: 'left' })
-      .moveDown(0.3);
-
-    const isPassing = student.prediction?.result === 'Pass';
-    doc
-      .font('Helvetica-Bold')
-      .fillColor('#0f172a')
-      .text(`AI Prediction Status: `, { continued: true })
-      .font('Helvetica')
-      .fillColor(isPassing ? '#059669' : '#dc2626') // Green or Red
-      .text(`${student.prediction?.result || 'N/A'} (Confidence Score: ${student.prediction?.confidence || 0}%)`, { align: 'left' })
-      .moveDown(1.2);
+    doc.moveDown(1.2);
 
     // ─── Technical Skills ─────────────────────────────────────────────────────
     addSectionHeader('Technical Skills');
-    const skillsList = [
-      `Programming: Programming Fundamentals, JavaScript, Python`,
-      `Development: Web Development, Database Management (MongoDB, SQL)`,
-      `Strengths: Analytical Thinking, Study consistency (${student.studyHours} hours/day)`
-    ];
     
-    doc.font('Helvetica').fontSize(10).fillColor('#475569');
-    skillsList.forEach((skill) => {
-      doc.text(`• ${skill}`).moveDown(0.3);
-    });
-    doc.moveDown(0.9);
+    if (customSkills && customSkills.length > 0) {
+      doc.font('Helvetica').fontSize(10).fillColor('#475569');
+      customSkills.forEach((skill) => {
+        doc.font('Helvetica-Bold').text(`${skill.category}: `, { continued: true })
+           .font('Helvetica').text(skill.skills).moveDown(0.3);
+      });
+      doc.moveDown(0.9);
+    } else {
+      const skillsList = [
+        `Programming: Programming Fundamentals, JavaScript, Python`,
+        `Development: Web Development, Database Management (MongoDB, SQL)`,
+        `Strengths: Analytical Thinking, Study consistency (${student.studyHours} hours/day)`
+      ];
+      doc.font('Helvetica').fontSize(10).fillColor('#475569');
+      skillsList.forEach((skill) => {
+        doc.text(`• ${skill}`).moveDown(0.3);
+      });
+      doc.moveDown(0.9);
+    }
 
     // ─── Completed Roadmap Achievements ─────────────────────────────────────
     const milestones = student.roadmapMilestones || [];
@@ -139,6 +142,22 @@ exports.generateResumePDF = async (req, res) => {
         doc.text(`• Successfully Completed: ${milestone.title}`).moveDown(0.3);
       });
       doc.moveDown(0.9);
+    }
+
+    // ─── Professional Experience ─────────────────────────────────────────────
+    if (customExperience && customExperience.length > 0) {
+      addSectionHeader('Professional Experience');
+      customExperience.forEach((exp) => {
+        doc
+          .font('Helvetica-Bold')
+          .fontSize(10)
+          .fillColor('#0f172a')
+          .text(`${exp.role} — ${exp.company}`)
+          .font('Helvetica')
+          .fillColor('#475569')
+          .text(exp.description)
+          .moveDown(0.6);
+      });
     }
 
     // ─── Projects Section ────────────────────────────────────────────────────
@@ -168,22 +187,6 @@ exports.generateResumePDF = async (req, res) => {
         .moveDown(0.6);
     }
     doc.moveDown(0.6);
-
-    // ─── Experience Section (Optional) ──────────────────────────────────────
-    if (customExperience && customExperience.length > 0) {
-      addSectionHeader('Professional Experience');
-      customExperience.forEach((exp) => {
-        doc
-          .font('Helvetica-Bold')
-          .fontSize(10)
-          .fillColor('#0f172a')
-          .text(`${exp.role} — ${exp.company}`)
-          .font('Helvetica')
-          .fillColor('#475569')
-          .text(exp.description)
-          .moveDown(0.6);
-      });
-    }
 
     // End Document
     doc.end();
