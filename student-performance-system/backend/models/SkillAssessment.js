@@ -1,45 +1,49 @@
-const mongoose = require('mongoose');
+const { createFirestoreModel } = require('../utils/firestoreModel');
 
-const SkillAssessmentSchema = new mongoose.Schema({
-  user: {
-    type: mongoose.Schema.Types.ObjectId,
-    ref: 'User',
-    required: true
-  },
-  category: {
-    type: String,
-    required: true
-  },
-  score: {
-    type: Number,
-    required: true,
-    min: 0,
-    max: 100
-  },
-  answers: [
-    {
-      question: {
-        type: String,
-        required: true
-      },
-      selectedOption: {
-        type: String,
-        required: true
-      },
-      correctOption: {
-        type: String,
-        required: true
-      },
-      isCorrect: {
-        type: Boolean,
-        required: true
+const SkillAssessment = createFirestoreModel(
+  'SkillAssessment',
+  'skill_assessments',
+  {
+    user: {
+      type: 'ObjectId',
+      ref: 'User',
+      required: true
+    },
+    category: {
+      type: String,
+      required: true
+    },
+    score: {
+      type: Number,
+      required: true,
+      min: 0,
+      max: 100
+    },
+    answers: [
+      {
+        question: {
+          type: String,
+          required: true
+        },
+        selectedOption: {
+          type: String,
+          required: true
+        },
+        correctOption: {
+          type: String,
+          required: true
+        },
+        isCorrect: {
+          type: Boolean,
+          required: true
+        }
       }
+    ],
+    createdAt: {
+      type: Date,
+      default: Date.now
     }
-  ],
-  createdAt: {
-    type: Date,
-    default: Date.now
   }
-});
+);
 
-module.exports = mongoose.model('SkillAssessment', SkillAssessmentSchema);
+module.exports = SkillAssessment;

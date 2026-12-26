@@ -1,9 +1,11 @@
-const mongoose = require('mongoose');
 const dotenv = require('dotenv');
 const path = require('path');
 
-// Load env vars
+// Load env vars (backend/.env first, fallback to ../.env)
 dotenv.config({ path: path.join(__dirname, '.env') });
+dotenv.config({ path: path.join(__dirname, '..', '.env') });
+
+const { testFirebaseConnection } = require('./utils/firebase');
 
 const User = require('./models/User');
 const Student = require('./models/Student');
@@ -16,13 +18,14 @@ const MarksRecord = require('./models/MarksRecord');
 const Faculty = require('./models/Faculty');
 const { predictStudentPerformance } = require('./utils/predictionService');
 
-const MONGO_URI = process.env.MONGO_ATLAS_URI || process.env.MONGO_URI || 'mongodb://127.0.0.1:27017/student-performance-db';
-
 const seedAll = async () => {
   try {
-    console.log('Connecting to database...');
-    await mongoose.connect(MONGO_URI);
-    console.log('Connected to MongoDB.');
+    console.log('Connecting to Firebase Firestore...');
+    const status = await testFirebaseConnection();
+    if (!status.connected) {
+      throw new Error(status.error || 'Failed to connect to Firebase Firestore');
+    }
+    console.log(`Connected to Firebase Firestore (project: ${status.projectId}, prefix: "${status.prefix}").`);
 
     // --- 0. CLEAN UP COLLECTIONS TO PREVENT DUPLICATES ---
     console.log('Clearing existing dummy collections for a fresh seed...');

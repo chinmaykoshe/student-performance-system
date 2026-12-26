@@ -1,29 +1,33 @@
-const mongoose = require('mongoose');
+const { createFirestoreModel } = require('../utils/firestoreModel');
 
-const DirectMessageSchema = new mongoose.Schema({
-  sender: {
-    type: mongoose.Schema.Types.ObjectId,
-    ref: 'User',
-    required: true
-  },
-  receiver: {
-    type: mongoose.Schema.Types.ObjectId,
-    ref: 'User',
-    required: true
-  },
-  content: {
-    type: String,
-    required: [true, 'Message content cannot be empty'],
-    trim: true
-  },
-  isRead: {
-    type: Boolean,
-    default: false
-  },
-  createdAt: {
-    type: Date,
-    default: Date.now
+const DirectMessage = createFirestoreModel(
+  'DirectMessage',
+  'direct_messages',
+  {
+    sender: {
+      type: 'ObjectId',
+      ref: 'User',
+      required: true
+    },
+    receiver: {
+      type: 'ObjectId',
+      ref: 'User',
+      required: true
+    },
+    content: {
+      type: String,
+      required: [true, 'Message content cannot be empty'],
+      trim: true
+    },
+    isRead: {
+      type: Boolean,
+      default: false
+    },
+    createdAt: {
+      type: Date,
+      default: Date.now
+    }
   }
-});
+);
 
-module.exports = mongoose.model('DirectMessage', DirectMessageSchema);
+module.exports = DirectMessage;

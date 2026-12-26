@@ -1,11 +1,10 @@
-const mongoose = require('mongoose');
 const bcrypt = require('bcryptjs');
 const User = require('../models/User');
 
 const fixPasswords = async () => {
   try {
     console.log('--- Checking for incorrect unhashed passwords ---');
-    const users = await User.find({});
+    const users = await User.find({}).select('+password');
     for (const user of users) {
       if (!user.password.startsWith('$2a$') && !user.password.startsWith('$2b$')) {
         console.log(`Fixing password for user: ${user.email}`);

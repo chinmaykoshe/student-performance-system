@@ -1,22 +1,26 @@
-const mongoose = require('mongoose');
+const { createFirestoreModel } = require('../utils/firestoreModel');
 
-const AuditLogSchema = new mongoose.Schema({
-  action: {
-    type: String,
-    required: true
-  },
-  performedBy: {
-    type: String,
-    required: true
-  },
-  details: {
-    type: String,
-    required: true
-  },
-  timestamp: {
-    type: Date,
-    default: Date.now
+const AuditLog = createFirestoreModel(
+  'AuditLog',
+  'audit_logs',
+  {
+    action: {
+      type: String,
+      required: true
+    },
+    performedBy: {
+      type: String,
+      required: true
+    },
+    details: {
+      type: String,
+      required: true
+    },
+    timestamp: {
+      type: Date,
+      default: Date.now
+    }
   }
-});
+);
 
-module.exports = mongoose.model('AuditLog', AuditLogSchema);
+module.exports = AuditLog;

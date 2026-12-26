@@ -1,16 +1,15 @@
-const mongoose = require('mongoose');
 const User = require('./models/User'); // Adjust path as necessary
-require('dotenv').config();
+const { testFirebaseConnection } = require('./utils/firebase');
 
 const resetPasswords = async () => {
   try {
-    await mongoose.connect(process.env.MONGO_URI || 'mongodb://127.0.0.1:27017/student-performance', {
-      useNewUrlParser: true,
-      useUnifiedTopology: true,
-    });
-    console.log('Connected to DB');
+    const status = await testFirebaseConnection();
+    if (!status.connected) {
+      throw new Error(status.error || 'Failed to connect to Firebase Firestore');
+    }
+    console.log(`Connected to Firebase Firestore (prefix: "${status.prefix}")`);
 
-    const users = await User.find({});
+    const users = await User.find({}).select('+password');
     console.log(`Found ${users.length} users.`);
 
     for (const user of users) {

@@ -1,23 +1,30 @@
-const mongoose = require('mongoose');
+const { createFirestoreModel } = require('../utils/firestoreModel');
 
-const questionSchema = new mongoose.Schema({
-  question: { type: String, required: true },
-  options: [{ type: String, required: true }],
-  correctOption: { type: String, required: true }
-});
-
-const assessmentTemplateSchema = new mongoose.Schema({
-  title: {
-    type: String,
-    required: true,
-    trim: true
+const AssessmentTemplate = createFirestoreModel(
+  'AssessmentTemplate',
+  'assessment_templates',
+  {
+    title: {
+      type: String,
+      required: true,
+      trim: true
+    },
+    createdBy: {
+      type: 'ObjectId',
+      ref: 'User',
+      required: true
+    },
+    questions: [
+      {
+        question: { type: String, required: true },
+        options: [{ type: String, required: true }],
+        correctOption: { type: String, required: true }
+      }
+    ]
   },
-  createdBy: {
-    type: mongoose.Schema.Types.ObjectId,
-    ref: 'User',
-    required: true
-  },
-  questions: [questionSchema]
-}, { timestamps: true });
+  {
+    timestamps: true
+  }
+);
 
-module.exports = mongoose.model('AssessmentTemplate', assessmentTemplateSchema);
+module.exports = AssessmentTemplate;

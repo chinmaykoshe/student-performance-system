@@ -1,11 +1,18 @@
 const express = require('express');
-const mongoose = require('mongoose');
 const cors = require('cors');
 const dotenv = require('dotenv');
 const path = require('path');
 
-// Load environment variables — triggered restart
+// Load environment variables (backend/.env first, fallback to ../.env)
 dotenv.config({ path: path.join(__dirname, '.env') });
+dotenv.config({ path: path.join(__dirname, '..', '.env') });
+
+const {
+  COLLECTION_PREFIX,
+  initFirebase,
+  testFirebaseConnection,
+  getConnectionState
+} = require('./utils/firebase');
 
 // Initialize passport config (Google OAuth)
 const passport = require('./utils/passportConfig');
@@ -102,17 +109,26 @@ app.use('/api/enrollments', enrollmentRoutes);
 
 // Health Check Route (used by Render/uptime bots)
 app.get('/api/health', (req, res) => {
+  const dbState = getConnectionState();
   res.status(200).json({
     status: 'healthy',
     timestamp: new Date(),
     uptime: process.uptime(),
-    dbConnected: mongoose.connection.readyState === 1
+    dbType: 'firebase-firestore',
+    dbPrefix: dbState.collectionPrefix,
+    dbConfigured: dbState.configured,
+    dbConnected: dbState.connected,
+    ...(dbState.lastError ? { dbError: dbState.lastError } : {})
   });
 });
 
 // Base Endpoint
 app.get('/', (req, res) => {
-  res.json({ message: 'Welcome to the Student Performance Prediction System API' });
+  res.json({
+    message: 'Welcome to the Student Performance Prediction System API',
+    database: 'firebase-firestore',
+    collectionPrefix: COLLECTION_PREFIX
+  });
 });
 
 // Error handling middleware
@@ -124,32 +140,23 @@ app.use((err, req, res, next) => {
   });
 });
 
-// MongoDB Connection & Seeding
+// Bind HTTP server immediately so Render health checks always pass
 const PORT = process.env.PORT || 5000;
-const MONGO_URI = process.env.MONGO_ATLAS_URI || process.env.MONGO_URI || 'mongodb://127.0.0.1:27017/student-performance-db';
 
-mongoose
-  .connect(MONGO_URI)
-  .then(async () => {
-    console.log('MongoDB connected successfully.');
+app.listen(PORT, () => {
+  console.log(`Backend server running on port ${PORT}`);
+  console.log(`Using Firebase Firestore with collection prefix "${COLLECTION_PREFIX}"`);
 
-    // Seeding strategy:
-    // - Default: DO NOT wipe existing data on every start.
-    // - Enable wipe+seed explicitly via SEED_ON_START=true
-    //   (useful for dev, but never for production).
-    const seedOnStart = (process.env.SEED_ON_START || '').toLowerCase() === 'true';
-
-    if (seedOnStart) {
-      const wipeAndSeed = require('./utils/seeder');
-      await wipeAndSeed();
-    } else {
-      console.log('Skipping wipe+seed on startup. Set SEED_ON_START=true to enable.');
-    }
-
-    app.listen(PORT, () => {
-      console.log(`Backend server running on port ${PORT}`);
+  initFirebase();
+  testFirebaseConnection()
+    .then((result) => {
+      if (result.connected) {
+        console.log(`Firebase Firestore connected successfully (project: ${result.projectId}, prefix: "${result.prefix}").`);
+      } else {
+        console.error('Firebase Firestore connection check failed:', result.error);
+      }
+    })
+    .catch((err) => {
+      console.error('Firebase Firestore initialization error:', err.message);
     });
-  })
-  .catch((err) => {
-    console.error('Database connection error:', err.message);
-  });
+});
