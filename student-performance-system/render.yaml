@@ -52,7 +52,7 @@ services:
       - key: GOOGLE_CLIENT_SECRET
         sync: false
       - key: GOOGLE_CALLBACK_URL
-        sync: false
+        value: https://student-performance-system-4ri7.onrender.com/api/auth/google/callback
       - key: SMTP_HOST
         sync: false
       - key: SMTP_PORT

@@ -4,18 +4,35 @@ const User = require('../models/User');
 
 /**
  * Google OAuth 2.0 Strategy (Quick Win #3)
- * 
+ *
  * To enable this:
  * 1. Go to console.cloud.google.com → Credentials → Create OAuth Client
- * 2. Set authorized redirect URI: http://localhost:5000/api/auth/google/callback
- * 3. Copy Client ID + Secret to .env as GOOGLE_CLIENT_ID / GOOGLE_CLIENT_SECRET
+ * 2. Set authorized redirect URI:
+ *    - Production: https://student-performance-system-4ri7.onrender.com/api/auth/google/callback
+ *    - Local dev:  http://localhost:5000/api/auth/google/callback
+ * 3. Copy Client ID + Secret to env as GOOGLE_CLIENT_ID / GOOGLE_CLIENT_SECRET
  */
+const DEFAULT_PROD_BACKEND_URL = 'https://student-performance-system-4ri7.onrender.com';
+
+const backendBaseUrl = (
+  process.env.BACKEND_URL ||
+  process.env.RENDER_EXTERNAL_URL ||
+  (process.env.NODE_ENV === 'production'
+    ? DEFAULT_PROD_BACKEND_URL
+    : `http://localhost:${process.env.PORT || 5000}`)
+).replace(/\/+$/, '');
+
+const googleCallbackURL =
+  process.env.GOOGLE_CALLBACK_URL ||
+  `${backendBaseUrl}/api/auth/google/callback`;
+
 passport.use(
   new GoogleStrategy(
     {
       clientID: process.env.GOOGLE_CLIENT_ID || 'placeholder_id',
       clientSecret: process.env.GOOGLE_CLIENT_SECRET || 'placeholder_secret',
-      callbackURL: process.env.GOOGLE_CALLBACK_URL || 'http://localhost:5000/api/auth/google/callback'
+      callbackURL: googleCallbackURL,
+      proxy: true
     },
     async (accessToken, refreshToken, profile, done) => {
       try {

@@ -37,6 +37,9 @@ const rateLimit = require('express-rate-limit');
 
 const app = express();
 
+// Trust Render's reverse proxy so req.protocol / rate limiting / OAuth callbacks work over HTTPS
+app.set('trust proxy', 1);
+
 // ─── Security & Logging Middleware ───────────────────────────────────────────
 app.use(helmet());
 
